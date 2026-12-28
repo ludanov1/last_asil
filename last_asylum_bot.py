@@ -149,8 +149,10 @@ async def cmd_player(message: types.Message):
     all_name = alliance.get("name")
     all_str = f"[{all_tag}] {all_name}" if all_tag else "Без альянса"
 
-    coords = data.get("coordinates", {})
-    coord_str = f"X:{coords.get('x')} Y:{coords.get('y')}" if coords.get("x") is not None else "Скрыты"
+    x = data.get("x") if data.get("x") is not None else data.get("coordinates", {}).get("x")
+    y = data.get("y") if data.get("y") is not None else data.get("coordinates", {}).get("y")
+    coord_str = f"X:{x} Y:{y}" if x is not None and y is not None else "Скрыты (нет на карте)"
+
 
     age_sec = data.get("age_seconds", 0)
     fresh_str = "актуально" if age_sec == 0 else f"кэш ({age_sec // 60} мин. назад)"
