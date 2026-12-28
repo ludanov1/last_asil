@@ -141,16 +141,40 @@ async def cmd_player(message: types.Message):
     power = f"{data.get('power', 0):,}".replace(",", " ")
     kills = f"{data.get('kills', 0):,}".replace(",", " ")
 
-    sanctuary = data.get("sanctuary", {})
-    sanc_lv = sanctuary.get("lv", "?")
+    # 1. Уровень святилища (плоский ключ или вложенный)
+    sanc_obj = data.get("sanctuary") if isinstance(data.get("sanctuary"), dict) else {}
+    sanc_lv = (
+        data.get("sanctuary_lv")
+        or data.get("sanctuary_level")
+        or sanc_obj.get("lv")
+        or sanc_obj.get("level")
+        or "?"
+    )
 
-    alliance = data.get("alliance", {})
-    all_tag = alliance.get("abbreviation")
-    all_name = alliance.get("name")
-    all_str = f"[{all_tag}] {all_name}" if all_tag else "Без альянса"
+    # 2. Альянс (плоские ключи или вложенный объект)
+    all_obj = data.get("alliance") if isinstance(data.get("alliance"), dict) else {}
+    all_tag = (
+        data.get("alliance_abbreviation")
+        or data.get("alliance_tag")
+        or all_obj.get("abbreviation")
+        or all_obj.get("tag")
+    )
+    all_name = (
+        data.get("alliance_name")
+        or (data.get("alliance") if isinstance(data.get("alliance"), str) else None)
+        or all_obj.get("name")
+    )
+    if all_tag and all_name:
+        all_str = f"[{all_tag}] {all_name}"
+    elif all_name or all_tag:
+        all_str = f"[{all_tag}]" if all_tag else all_name
+    else:
+        all_str = "Без альянса"
 
-    x = data.get("x") if data.get("x") is not None else data.get("coordinates", {}).get("x")
-    y = data.get("y") if data.get("y") is not None else data.get("coordinates", {}).get("y")
+    # 3. Координаты (из корня или вложенные)
+    coord_obj = data.get("coordinates") if isinstance(data.get("coordinates"), dict) else {}
+    x = data.get("x") if data.get("x") is not None else coord_obj.get("x")
+    y = data.get("y") if data.get("y") is not None else coord_obj.get("y")
     coord_str = f"X:{x} Y:{y}" if x is not None and y is not None else "Скрыты (нет на карте)"
 
 
